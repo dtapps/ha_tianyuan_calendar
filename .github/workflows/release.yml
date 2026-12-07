@@ -120,7 +120,7 @@ jobs:
       # 宿主步骤不能直接使用；这里固定用工作区相对路径读取同一个文件。
       - name: 生成 Release 正文（变更日志）
         id: release_body
-        uses: dtapps/release-changelog-action@v1.0.3
+        uses: dtapps/release-changelog-action@v1.0.13
         with:
           mode: changelog
           version: ${{ needs.version-gate.outputs.tag }}
