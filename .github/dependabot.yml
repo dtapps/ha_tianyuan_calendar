@@ -1,5 +1,5 @@
-# Dependabot 与 Renovate 并行启用：两者每天各自扫描并自动创建 PR。
-# Renovate 配置见 .github/renovate.json5，调度见 .github/workflows/renovate.yml。
+# Dependabot 与 Renovate 并行启用：两者各自扫描并自动创建 PR。
+# Renovate 配置见 .github/renovate.json5，由 Mend 官方托管 App 调度（Community Cloud 每 4 小时一次）。
 version: 2
 updates:
   # Python 依赖（扫描根目录下的 pyproject.toml 与 requirements*.txt）
