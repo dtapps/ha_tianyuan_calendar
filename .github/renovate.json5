@@ -1,10 +1,11 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  // 定位：Dependabot 为主，Renovate 为备用；由 .github/workflows/renovate.yml
-  //       每天定时运行（UTC 00:30 / 北京时间 08:30），也可在 Actions 页面手动触发。
-  // 备用策略：dependencyDashboardApproval=true，定时运行只刷新 Dependency Dashboard，
-  //           不自动开 PR；Dependabot 失效时人工在 Dashboard 勾选需要的更新再创建 PR，
-  //           因此两套机器人不会重复提 PR，也无需停用 dependabot.yml。
+  // 定位：Dependabot 与 Renovate 同时启用，两套机器人并行扫描并自动创建 PR。
+  //       由 .github/workflows/renovate.yml 每天定时运行（UTC 00:30 / 北京时间 08:30），
+  //       也可在 Actions 页面手动触发；Dependabot 由 GitHub 原生调度每天运行。
+  // 并行策略：dependencyDashboardApproval=false，Renovate 直接创建 PR，无需人工勾选；
+  //           Dependency Dashboard 保留用于集中查看所有待处理更新。
+  //           两者分支前缀不同（dependabot/* 与 renovate/*），不会互相覆盖。
   extends: ["config:recommended"],
   // 频率由 workflow 的 cron 控制（每天 00:30 UTC / 08:30 北京时间）；这里不额外限制时段。
   timezone: "Asia/Shanghai",
@@ -20,19 +21,19 @@
   // major 单独 PR 便于人工评估破坏性变更；minor/patch 按包合并（默认行为，显式声明）。
   separateMajorMinor: true,
   separateMinorPatch: false,
-  // 新版本发布 3 天后再跟进，降低供应链投毒风险。
-  minimumReleaseAge: "3 days",
+  // 与 Dependabot 的 cooldown.default-days: 0 保持一致：发现新版本即跟进，不设置等待期。
+  minimumReleaseAge: "0 days",
   // 集中查看待处理更新；只扫描项目实际使用的两类依赖。
   // 本项目是 Home Assistant 自定义集成：Python 依赖见 requirements_test.txt，
   // pyproject.toml 目前只有 pytest 配置，无依赖声明，暂不启用 pep621。
   // CI 依赖见 .github/workflows；无 go.mod / package.json / Dockerfile。
-  // manifest.json 的 requirements 不在 Renovate 默认 manager 范围内，暂不由备用机器人处理。
+  // manifest.json 的 requirements 不在 Renovate 默认 manager 范围内，暂不由 Renovate 处理。
   dependencyDashboard: true,
-  // 备用模式关键开关：只在 Dashboard 列出更新，人工勾选后才创建 PR，避免与 Dependabot 重复。
-  dependencyDashboardApproval: true,
-  dependencyDashboardTitle: "依赖更新面板（Renovate 备用）",
-  dependencyDashboardHeader: "Dependabot 是主依赖更新方案；本面板仅作备用。需要 Renovate 创建 PR 时先在这里勾选对应更新，避免与 Dependabot 重复提交。",
-  dependencyDashboardFooter: "勾选后 Renovate 会在下一次运行时创建 PR；发布未满 3 天的新版本不会创建 PR。",
+  // 与 Dependabot 并行：直接创建 PR，不等待 Dashboard 人工勾选。
+  dependencyDashboardApproval: false,
+  dependencyDashboardTitle: "依赖更新面板（与 Dependabot 并行）",
+  dependencyDashboardHeader: "Dependabot 与 Renovate 同时启用并自动创建 PR；本面板用于集中查看 Renovate 的待处理更新。",
+  dependencyDashboardFooter: "Renovate 每次运行都会直接创建 PR；发布等待期为 0 天，与 Dependabot 的 cooldown 保持一致。",
   enabledManagers: ["pip_requirements", "github-actions"],
   labels: ["dependencies"],
   // 依赖更新必须人工确认后再合并；测试门禁与覆盖率口径见 .github/workflows/validate.yml。

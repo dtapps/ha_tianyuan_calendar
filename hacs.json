@@ -1,6 +1,6 @@
 {
-  "name": "TianYuan Calendar Duo",
-  "render_readme": true,
   "country": "CN",
-  "homeassistant": "2026.1.0"
+  "homeassistant": "2026.1.0",
+  "name": "TianYuan Calendar Duo",
+  "render_readme": true
 }
