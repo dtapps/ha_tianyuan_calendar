@@ -6,26 +6,56 @@
 #   - Codecov 那条（.github/workflows/codecov.yml）已经跑通，不动它。
 #
 # 代价：本工作流会把测试再跑一遍（与 codecov.yml 重复）。这是「独立」换来的隔离性。
+# 去重：push 与 pull_request 双触发带来的重复由 dtapps/ci-dedup-action 消除
+# （同一提交同一 Job 已成功过则跳过），跨工作流的重复不在去重范围内。
 #
 # 参考：
 #   https://github.com/coverallsapp/github-action
+#   https://github.com/dtapps/ci-dedup-action
+#
+# 配置模板：GitHub CI 去重 Action 使用（github-ci-dedup-action-use）1.0.2
 name: Coveralls
 on:
   push:
   pull_request:
 permissions:
   contents: read
+  # 去重检查需要读取历史 run 与 Job 记录
+  actions: read
 # 并发策略：同一分支的多次触发串行排队，绝不取消「正在运行」的旧运行。
 # cancel-in-progress: false 表示新运行进入 pending 等待，而非抢占/取消 in-progress。
 # queue: max 让同一 group 最多保留 100 个 pending（默认 queue: single 只留 1 个，
 # 新的会顶掉旧的 pending），按进入等待的先后 FIFO 依次执行，仅队列满的溢出运行被取消。
 # 注意：queue: max 不能与 cancel-in-progress: true 组合，否则 workflow 校验失败。
+# group 用 PR 头提交（pull_request.head.sha）而非 github.ref：
+# 同一次 push 会同时触发 push 与 pull_request 两个 run，只有 PR 头提交是两边共享的值，
+# 两者进同一 group 后后者排队，等前者成功后再查历史，去重才能命中。
 concurrency:
-  group: coveralls-${{ github.ref }}
+  group: coveralls-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
   queue: max
 jobs:
+  # 轻量去重检查 Job：只调用 Action 查历史，不 checkout、不装依赖。
+  # 命中「同提交 + 同 Job 已成功」时把 skip 传给 coverage Job，让其整体跳过。
+  ci_dedup_check:
+    name: 检查去重
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.dedup.outputs.skip }}
+      matched_run_id: ${{ steps.dedup.outputs.matched_run_id }}
+    steps:
+      - name: 检查 CI 去重
+        id: dedup
+        uses: dtapps/ci-dedup-action@v1.0.2
+        with:
+          token: ${{ github.token }}
+          workflow_file: coveralls.yml
+          # coverage Job 未设 name，GitHub 记录的 Job 名就是 job id
+          job_name: coverage
   coverage:
+    needs: ci_dedup_check
+    # 历史已成功过则整个 Job 跳过，无需给每个步骤加 if
+    if: needs.ci_dedup_check.outputs.skip != 'true'
     runs-on: ubuntu-latest
     env:
       COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
