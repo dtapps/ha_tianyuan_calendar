@@ -9,7 +9,7 @@
 pytest-homeassistant-custom-component
 pytest-cov
 # 间接依赖锁定（见上）
-habluetooth==7.1.2
+habluetooth==7.3.0
 # 集成运行期依赖（manifest.json requirements），测试导入链会触发 lunar_python
 lunar-python==1.5.0
 # 集成 manifest 依赖 frontend 组件，其启动需导入 hass_frontend 模块；
