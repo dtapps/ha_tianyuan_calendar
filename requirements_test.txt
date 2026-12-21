@@ -1,10 +1,15 @@
 # 测试依赖（Home Assistant 自定义集成专用测试框架，会从 HA 中抽取测试插件）。
 # 安装命令：pip install -r requirements_test.txt
 #
-# pytest-homeassistant-custom-component 的版本需与集成目标 HA 版本匹配；
-# 如需可重现的 CI，建议钉死版本（例如 ==0.13.365，要求 Python >=3.14）。
+# habluetooth 必须固定为 7.1.2（HA 2026.10.4 bluetooth 集成 manifest 的运行时版本）：
+# 它只经由 homeassistant → home-assistant-bluetooth → habluetooth(>=4.0，无上限) 间接引入，
+# 不锁定的话 CI 会装到最新版（8.x/10.x），其删除/改动了测试插件
+# mock_bluetooth_adapters 所 patch 的 util.recover_adapter 等符号，
+# 导致 fixture setup 阶段全量报错；真实 HA 运行时由 manifest 锁定该版本，测试需对齐。
 pytest-homeassistant-custom-component
 pytest-cov
+# 间接依赖锁定（见上）
+habluetooth==7.1.2
 # 集成运行期依赖（manifest.json requirements），测试导入链会触发 lunar_python
 lunar-python==1.5.0
 # 集成 manifest 依赖 frontend 组件，其启动需导入 hass_frontend 模块；

@@ -60,6 +60,10 @@ jobs:
         with:
           # 版本统一由 pyproject.toml 的 [project].requires-python 声明
           python-version-file: pyproject.toml
+          # 缓存 pip 下载目录：key 按 requirements_test.txt 内容哈希，依赖未变时复用，避免每次重下 HA 测试依赖
+          # 显式指定依赖文件：pyproject.toml 没有 [project].dependencies，默认路径会让 key 与真实依赖脱节
+          cache: pip
+          cache-dependency-path: requirements_test.txt
       - name: 安装测试依赖
         run: |
           python -m pip install --upgrade pip
