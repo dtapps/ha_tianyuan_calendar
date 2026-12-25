@@ -38,7 +38,7 @@ jobs:
       - name: 检查 CI 去重（Hassfest）
         id: dedup_hassfest
         if: github.event_name == 'push' || github.event_name == 'pull_request'
-        uses: dtapps/ci-dedup-action@v1.0.2
+        uses: dtapps/ci-dedup-action@v1.0.3
         with:
           token: ${{ github.token }}
           workflow_file: validate.yml
@@ -46,7 +46,7 @@ jobs:
       - name: 检查 CI 去重（HACS）
         id: dedup_hacs
         if: github.event_name == 'push' || github.event_name == 'pull_request'
-        uses: dtapps/ci-dedup-action@v1.0.2
+        uses: dtapps/ci-dedup-action@v1.0.3
         with:
           token: ${{ github.token }}
           workflow_file: validate.yml
@@ -54,7 +54,7 @@ jobs:
       - name: 检查 CI 去重（Pytest）
         id: dedup_pytest
         if: github.event_name == 'push' || github.event_name == 'pull_request'
-        uses: dtapps/ci-dedup-action@v1.0.2
+        uses: dtapps/ci-dedup-action@v1.0.3
         with:
           token: ${{ github.token }}
           workflow_file: validate.yml
